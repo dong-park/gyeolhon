@@ -35,7 +35,7 @@ section>small{position:absolute;left:24px;bottom:24px;font-size:12px}
 section.flip{padding:0;border-bottom:10px solid #e6e6e4}
 .pin{position:sticky;top:0;height:100svh;min-height:540px;max-height:995px;display:flex;flex-direction:column;padding:36px 24px 24px;overflow:hidden}
 .cover{height:240svh}.order{height:600svh}
-.pic{position:relative;flex:1;min-height:0;margin:20px 0}.pic img{position:absolute;inset:0;height:100%;visibility:hidden}.pic img.on{visibility:visible}
+.pic{position:relative;flex:1;min-height:0;margin:20px 0}.pic img{position:absolute;inset:0;height:100%;background:#fff;opacity:0;will-change:opacity}.pic img:first-child{opacity:1}
 .who{display:flex;justify-content:space-between;align-items:flex-end}.who b{font-size:20px}.who span{text-align:right;line-height:1.55}
 .pin>small{margin-top:26px;font-size:12px;display:flex;justify-content:space-between}
 .num{font-size:64px;font-weight:700;line-height:1}.name{text-align:center;font-size:20px;font-weight:700;min-height:34px}
@@ -73,17 +73,40 @@ for (const b of document.querySelectorAll('[data-copy]')) b.onclick = async () =
   catch { b.textContent = '길게 눌러 복사해 주세요'; }
   setTimeout(() => b.textContent = '복사하기', 2000);
 };
-const flips = [...document.querySelectorAll('.flip')].map(s => ({ s, imgs: [...s.querySelectorAll('.pic img')] }));
-function flip() {
-  for (const { s, imgs } of flips) {
-    const r = s.getBoundingClientRect(), span = r.height - s.firstElementChild.offsetHeight;
-    const k = Math.min(imgs.length - 1, Math.max(0, Math.floor(-r.top / span * imgs.length)));
-    imgs.forEach((im, i) => im.classList.toggle('on', i === k));
-    const { n, name } = imgs[k].dataset;
-    if (n) { document.getElementById('num').textContent = n; document.getElementById('name').textContent = name; [...document.getElementById('dots').children].forEach((d, i) => d.classList.toggle('on', i === n - 1)); }
-  }
+// 스크롤 위치를 부드럽게 따라가며 앞뒤 그림을 섞는다. 같은 순서 안에서는 겹치고, 순서가 바뀔 때는 흰 화면을 거친다.
+const FADE = .36, still = matchMedia('(prefers-reduced-motion: reduce)');
+const flips = [...document.querySelectorAll('.flip')].map(s => ({ s, now: null, imgs: [...s.querySelectorAll('.pic img')] }));
+const num = document.getElementById('num'), label = document.getElementById('name'), dots = [...document.getElementById('dots').children];
+for (const { imgs } of flips) for (const im of imgs) im.decode().catch(() => {});
+const ease = t => t * t * (3 - 2 * t), set = (el, v) => { v = v.toFixed(3); if (el.style.opacity !== v) el.style.opacity = v; };
+function draw({ imgs, now }) {
+  const at = Math.min(imgs.length - 1, Math.floor(now)), part = now - at, last = at === imgs.length - 1;
+  // 경계 앞뒤로 FADE 만큼만 섞고 나머지 구간에서는 그림이 멈춰 있다.
+  let from = at, to = at, t = 0;
+  if (!last && part > 1 - FADE / 2) { to = at + 1; t = (part - 1 + FADE / 2) / FADE; }
+  else if (at > 0 && part < FADE / 2) { from = at - 1; t = (part + FADE / 2) / FADE; }
+  if (still.matches) { from = to = at; t = 0; }
+  const a = imgs[from].dataset, b = imgs[to].dataset, cut = a.n !== b.n, show = cut && t >= .5 ? b : a;
+  const out = cut ? 1 - ease(Math.min(1, t * 2)) : 1, into = cut ? ease(Math.max(0, t * 2 - 1)) : ease(t);
+  imgs.forEach((im, i) => set(im, i === from ? (cut && t >= .5 ? 0 : out) : i === to ? into : 0));
+  if (show.n && num.textContent !== show.n) { num.textContent = show.n; label.textContent = show.name; }
+  if (show.n) { dots.forEach((d, i) => d.classList.toggle('on', i === show.n - 1)); const v = cut ? Math.max(out, into) : 1; set(num, v); set(label, v); }
 }
-addEventListener('scroll', flip, { passive: true }); addEventListener('resize', flip); flip();
+let running = false, before = 0;
+function tick(time) {
+  const dt = Math.min(50, time - before || 16); before = time; let moving = false;
+  for (const f of flips) {
+    const r = f.s.getBoundingClientRect(), span = r.height - f.s.firstElementChild.offsetHeight;
+    const goal = Math.min(f.imgs.length - .001, Math.max(0, -r.top / span * f.imgs.length));
+    if (f.now === null || still.matches || r.bottom < 0 || r.top > innerHeight) f.now = goal;
+    else f.now += (goal - f.now) * (1 - Math.exp(-dt / 90));
+    if (Math.abs(goal - f.now) < .002) f.now = goal; else moving = true;
+    draw(f);
+  }
+  if (moving) requestAnimationFrame(tick); else running = false;
+}
+const go = () => { if (!running) { running = true; before = 0; requestAnimationFrame(tick); } };
+addEventListener('scroll', go, { passive: true }); addEventListener('resize', go); go();
 </script>
 </body>
 </html>
