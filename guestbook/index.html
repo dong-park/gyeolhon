@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>방명록: 긴 의자</title>
+<style>
+@font-face{font-family:K;font-weight:400;src:url(font/korean-400.woff2)}@font-face{font-family:K;font-weight:700;src:url(font/korean-700.woff2)}
+@font-face{font-family:L;font-weight:400;src:url(font/latin-400.woff2)}@font-face{font-family:L;font-weight:700;src:url(font/latin-700.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#171717;font:16px/1.6 L,K,sans-serif;word-break:keep-all;padding-bottom:90px}main{max-width:460px;margin:0 auto;padding:36px 24px}
+button,input{font:inherit;color:inherit;border-radius:0}button{cursor:pointer;padding:0;border:0;background:none}:focus-visible{outline:2px solid #171717;outline-offset:2px}p{margin:0}
+h2{font-size:28px;line-height:1.25;margin:0 0 6px}.size{font-size:44px;font-weight:700;line-height:1.1;letter-spacing:-.03em;margin:26px 0 4px}.size small{font-size:20px;letter-spacing:0;margin-left:6px}
+#stage{container-type:inline-size;overflow-x:clip;margin:20px 0}#stage>div{--u:calc(100cqw/705)}
+.row{position:relative;height:calc(var(--u)*446 + 24px);margin:0 auto 14px}.row svg{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*446);fill:#fff;stroke:#171717;stroke-width:3;stroke-linejoin:round}
+.p{position:absolute;bottom:0;width:calc(var(--u)*135);height:100%}.p.two{width:calc(var(--u)*270)}.p img{position:absolute;left:50%;transform:translateX(-50%)}.p.flip img{transform:translateX(-50%) scaleX(-1)}
+.p span{position:absolute;left:-2px;right:-2px;bottom:0;font-size:12px;line-height:20px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p.on span{background:#171717;color:#fff}
+.say{position:relative;border:2px solid #171717;padding:12px 14px;margin:-4px 0 20px;overflow-wrap:anywhere}.say::before{content:"";position:absolute;top:-9px;left:var(--x);width:14px;height:14px;margin-left:-7px;background:#fff;border:solid #171717;border-width:2px 0 0 2px;transform:rotate(45deg)}.say b{display:block}
+.more{display:block;width:100%;min-height:48px;margin:0 0 20px;text-decoration:underline;text-underline-offset:5px}
+@media (prefers-reduced-motion:no-preference){.new{animation:sit .55s cubic-bezier(.3,1.5,.6,1)}@keyframes sit{from{translate:0 -46px;opacity:0}}.new{animation-delay:.35s;animation-fill-mode:backwards}.out{z-index:1;animation:hop .7s ease-in forwards}@keyframes hop{30%{translate:14px -50px;rotate:12deg}55%{translate:40px 0;rotate:0deg}to{translate:120px -90px;rotate:40deg;opacity:0}}}
+form{border-top:1px solid #171717;padding-top:18px}form>b{display:block;margin-bottom:6px}.pick{display:flex;gap:6px;overflow-x:auto;margin:0 -24px 14px;padding:2px 24px 8px}.pick label{flex:none;width:66px;height:92px;border:1px solid #bbb;position:relative;overflow:hidden;cursor:pointer}.pick input{position:absolute;opacity:0}.pick img{position:absolute;left:50%;top:6px;transform:translateX(-50%);height:172px}.pick label:has(:checked){border:3px solid #171717}.pick label:has(:focus-visible){outline:2px solid #171717;outline-offset:2px}
+.in{display:grid;grid-template-columns:104px 1fr;gap:8px}.in input{min-width:0;height:50px;border:2px solid #171717;padding:0 10px;background:#fff}.in button{grid-column:1/-1;height:54px;background:#171717;color:#fff;font-weight:700}
+.demo{position:fixed;bottom:0;left:0;right:0;background:#ffdb00;padding:10px 24px;z-index:3}.demo div{max-width:412px;margin:0 auto;display:flex;gap:6px;align-items:center;font-size:14px}.demo span{flex:none}.demo button{flex:1;height:44px;border:1px solid #171717;background:#fff;font-weight:700}
+</style></head><body><main>
+<h2>옆에 앉아 주세요</h2><p>이름만 적어도 앉을 수 있습니다. 앉은 사람을 누르면 한마디가 나옵니다.</p>
+<p class="size"><span id="size"></span><small>의자</small></p><p id="status" aria-live="polite"></p>
+<div id="stage"><div id="rows"></div></div>
+<form id="form"><b>누구로 앉을까요?</b><div class="pick" id="pick"></div><div class="in"><input id="who" placeholder="이름" aria-label="이름" maxlength="8" required><input id="say" placeholder="한마디 (선택)" aria-label="축하 한마디. 안 써도 됩니다" maxlength="60"><button>옆에 앉기</button></div></form>
+</main><div class="demo"><div><span>시험용 글 수</span><button data-n="0">0</button><button data-n="3">3</button><button data-n="5">5</button><button data-n="30">30</button><button data-n="100">100</button></div></div>
+<script>
+// 시안이다. 글은 저장하지 않는다. 처음 보이는 이름과 글은 지어낸 예시다.
+// [너비, 높이, 바닥에서 뜬 높이]. cut.py 가 알려 준 값이다.
+const size=[[120,414,0],[119,409,0],[133,415,0],[133,405,0],[149,421,0],[127,423,0],[137,286,54],[136,405,0],[121,409,0],[126,410,0],[136,378,46],[125,407,0]],couple=[279,424,0];
+const kind=['안경 쓴 할아버지','인사하는 여자','육각 렌치를 든 남자','한복 입은 할머니','엄지를 든 남자','꽃을 든 여자','두 팔 든 남자아이','선물을 든 아저씨','사진 찍는 여자','박수 치는 아주머니','풍선 든 여자아이','설명서 읽는 남자'];
+const names='민수 서연 현우 지민 준호 수진 태영 유나 성민 하은 재현 소희 동욱'.split(' '),says=['결혼 축하해! 오래오래 행복해.','둘이 정말 잘 어울려요.','나사 하나도 안 빠지게 잘 살아!','신혼집 놀러 갈게. 밥은 네가 해.','오늘 제일 멋진 두 사람, 축하합니다.','조립하다 싸우지 말고 설명서 꼭 봐.','늘 서로에게 편한 의자가 되어 주길.','축하해요! 뷔페 두 번 먹을게요.','행복하게 잘 살아라. 사랑한다.','드디어 가는구나. 축하한다 친구야!','예쁜 집 짓고 오순도순 사세요.'];
+const fake=n=>Array.from({length:n},(_,i)=>({who:names[i%13],say:says[i%11],t:(i*5+2)%12}));
+// 하객이 적을 때 자리를 지키는 대타. 하객이 한 명 앉을 때마다 하나씩 떠난다.
+const sub=[['화분','신부 측 지인입니다. 물만 주세요.'],['고양이','뷔페에 연어 있나요?'],['곰 인형','혼자 왔어요. 옆자리 비었습니다.'],['남은 나사','조립은 끝났는데 제가 왜 남았죠?'],['조명','분위기 담당입니다.']],subSize=[[83,226,150],[105,226,150],[107,226,150],[96,226,150],[88,226,150]];
+const status=n=>n===0?'아직 둘뿐입니다. 오히려 좋습니다.':n<3?'대타가 자리를 지키고 있습니다.':n<5?'대타보다 사람이 많아졌습니다.':n<10?'대타 전원 퇴근했습니다.':n<30?'이쯤 되면 의자가 아니라 벤치입니다.':n<50?'설명서에 없던 길이입니다.':'이 의자는 이제 반품이 안 됩니다.';
+const josa=w=>(w.charCodeAt(w.length-1)-44032)%28?'이':'가';
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let list=fake(0),sel=-1,fresh=-1,left=-1,all=false;
+function bench(c){const w=c*135+30,b=436,r=(x,y,W,H)=>`<rect x="${x}" y="${b-y}" width="${W}" height="${H}"/>`,o=(x,y)=>`<circle cx="${x}" cy="${b-y}" r="4.5"/><path d="M${x-2} ${b-y}h4" stroke-width="2"/>`;
+ let s=r(8,350,24,350)+r(w-32,350,24,350)+r(4,332,w-8,66)+o(20,316)+o(20,282)+o(w-20,316)+o(w-20,282);
+ s+=`<path d="M14 ${b-178}H${w-14}L${w-3} ${b-150}H3z"/>`+r(3,150,w-6,11)+r(12,139,w-24,28)+r(10,139,28,139)+r(w-38,139,28,139)+o(24,125)+o(w-24,125);
+ return `<svg viewBox="0 0 ${w} 446" aria-hidden="true">${s}</svg>`}
+function person(src,[w,h,up],x,cls){const b=el('button','p '+cls),im=el('img');im.src=`art/${src}.webp`;im.alt='';im.style.cssText=`width:calc(var(--u)*${w});bottom:calc(var(--u)*${up+10} + 24px)`;b.style.left=`calc(var(--u)*${15+x*135})`;b.append(im);return b}
+const pick=v=>{fresh=left=-1;sel=sel===v?-1:v;render()};
+function render(){const n=list.length,R=$('rows'),subs=sub.map((_,i)=>'s'+i).slice(n);R.textContent='';$('size').textContent=`${n+2}인용`;$('status').textContent=left>=0?`${sub[left][0]}${josa(sub[left][0])} 자리를 양보했습니다.`:status(n);
+ // 첫 줄은 두 사람과 하객 셋, 다음 줄부터 다섯 명씩. 의자 길이는 앉은 수와 같다.
+ const seat=[...list.keys(),...subs],rows=[[seat[1],'c',seat[0],seat[2]]];for(let i=3;i<seat.length;i+=5)rows.push(seat.slice(i,i+5));
+ const hide=all||rows.length<=4?0:rows.length-3;
+ rows.forEach((row,ri)=>{if(hide&&ri>0&&ri<=hide-1){if(ri===1){const m=el('button','more',`먼저 앉은 하객 ${(hide-1)*5}명 더 보기`);m.onclick=()=>{all=true;render()};R.append(m)}return}
+  const c=row.length+(ri?0:1),d=el('div','row');d.style.width=`calc(var(--u)*${c*135+30})`;d.innerHTML=bench(c);let x=0,at=-1;
+  for(const v of row){if(v==='c'){const p=person('couple',couple,x,'two');p.disabled=true;p.setAttribute('aria-label','동환과 지연');p.append(el('span','','동환, 지연'));d.append(p);x+=2;continue}
+   if(v[0]==='s'){const i=+v[1],p=person(v,subSize[i],x,v===sel?'on':'');p.append(el('span','',sub[i][0]));p.onclick=()=>pick(v);if(v===sel)at=(705-c*135-30)/2+15+x*135+67;d.append(p);x++;continue}
+   if(v===fresh&&left>=0){const o=person('s'+left,subSize[left],x,'out');o.disabled=true;o.setAttribute('aria-hidden','true');o.onanimationend=()=>o.remove();d.append(o);if(!matchMedia('(prefers-reduced-motion: no-preference)').matches)o.remove()}
+   const g=list[v],p=person('g'+g.t,size[g.t],x,(Math.floor(v/12)%2?'flip ':'')+(v===sel?'on ':'')+(v===fresh?'new':''));p.setAttribute('aria-label',`${g.who}의 글`);p.append(el('span','',g.who));p.onclick=()=>pick(v);if(v===sel)at=(705-c*135-30)/2+15+x*135+67;d.append(p);x++}
+  R.append(d);if(at>=0){const s=el('div','say');s.style.setProperty('--x',`${at/7.05}%`);{const [w,t]=sel[0]==='s'?sub[sel[1]]:[list[sel].who,list[sel].say||'말없이 앉았습니다.'];s.append(el('b','',w),t)}R.append(s)}})}
+$('pick').innerHTML=kind.map((k,i)=>`<label><input type="radio" name="t" value="${i}" aria-label="${k}"><img src="art/g${i}.webp" alt=""></label>`).join('');
+{const i=Math.floor(Math.random()*12);$('pick').querySelectorAll('input')[i].checked=true;$('pick').scrollLeft=i*72-140}
+$('form').onsubmit=e=>{e.preventDefault();list.push({who:$('who').value.trim(),say:$('say').value.trim(),t:+new FormData(e.target).get('t')});sel=fresh=list.length-1;left=fresh<5?fresh:-1;$('say').value='';document.activeElement.blur();render();document.querySelector('.new').scrollIntoView({block:'center',behavior:'smooth'})};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{list=fake(+b.dataset.n);sel=fresh=left=-1;all=false;render()});render();
+</script></body></html>
