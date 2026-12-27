@@ -55,7 +55,7 @@ section.flip{padding:0;border-bottom:10px solid #e6e6e4}
 .fig .road{stroke:#e6e6e4}.fig .h{paint-order:stroke;stroke:#fff;stroke-width:5}
 .fig{display:block;width:100%;margin-top:18px;fill:#fff;stroke:#171717;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.fig polyline{fill:none}.fig .n{stroke-width:1.2}.fig .d{stroke-width:1.5;stroke-dasharray:5 5}.fig .w{stroke-width:3;stroke-dasharray:1 7}.fig .f{fill:#171717}
 .fig text{fill:#171717;stroke:none;font-size:16px}.fig .b{font-weight:700}.fig .v{fill:#fff}
-.gb h2{font-size:28px;line-height:1.25;margin:0 0 6px}.gb .size{font-size:20px;font-weight:700;line-height:1.5;margin-top:24px}
+.gb h2{font-size:28px;line-height:1.25;margin:0 0 6px}
 .gb #stage{container-type:inline-size;overflow-x:clip;margin:20px 0}.gb #stage>div{--u:calc(100cqw/705)}
 .gb .seats{position:relative;height:calc(var(--u)*446 + 24px);margin:0 auto 14px}.gb .seats svg{position:absolute;left:0;top:0;width:100%;height:calc(var(--u)*446);fill:#fff;stroke:#171717;stroke-width:3;stroke-linejoin:round}
 .gb .p{position:absolute;bottom:0;width:calc(var(--u)*135);height:100%}.gb .p.two{width:calc(var(--u)*270)}.gb .p img{position:absolute;left:50%;transform:translateX(-50%)}.gb .p.flip img{transform:translateX(-50%) scaleX(-1)}
@@ -88,7 +88,7 @@ section.flip{padding:0;border-bottom:10px solid #e6e6e4}
 <section class="end"><details><summary>연락하기</summary><div class="row"><span>신랑 <i data-f="groom"></i></span><a data-tel="groomTel">전화하기</a></div><div class="row"><span>신부 <i data-f="bride"></i></span><a data-tel="brideTel">전화하기</a></div></details>
   <details><summary>마음 전하실 곳</summary><div class="row"><span data-f="groomAcc"></span><button data-copy="groomAcc">복사하기</button></div><div class="row"><span data-f="brideAcc"></span><button data-copy="brideAcc">복사하기</button></div></details><small>7</small></section>
 <section class="gb"><h2>방명록</h2><p>축하 한마디를 남기고 옆에 앉아 주세요.<br>앉은 사람을 누르면 남긴 글이 보입니다.</p>
-<p class="size"><span id="size"></span> 의자</p><p id="status" aria-live="polite"></p>
+<p id="status" aria-live="polite"></p>
 <div id="stage"><div id="rows"></div></div>
 <form id="form"><b>누구로 앉을까요?</b><div class="pick" id="pick"></div><div class="in"><input id="who" placeholder="이름" aria-label="이름" maxlength="8" required><input id="say" placeholder="한마디 (선택)" aria-label="축하 한마디. 안 써도 됩니다" maxlength="60"><button id="sit">옆에 앉기</button></div><p class="err" id="err" role="alert"></p></form><small>8</small></section>
 </main>
@@ -287,8 +287,6 @@ const size=[[120,414,0],[119,409,0],[133,415,0],[133,405,0],[149,421,0],[127,423
 const kind=['안경 쓴 할아버지','인사하는 여자','육각 렌치를 든 남자','한복 입은 할머니','엄지를 든 남자','꽃을 든 여자','두 팔 든 남자아이','선물을 든 아저씨','사진 찍는 여자','박수 치는 아주머니','풍선 든 여자아이','설명서 읽는 남자'];
 // 하객이 적을 때 자리를 지키는 대타. 하객이 한 명 앉을 때마다 하나씩 떠난다.
 const sub=[['화분','신부 측 지인입니다. 물만 주세요.'],['고양이','뷔페에 연어 있나요?'],['곰 인형','혼자 왔어요. 옆자리 비었습니다.'],['남은 나사','조립은 끝났는데 제가 왜 남았죠?'],['조명','분위기 담당입니다.']],subSize=[[83,226,150],[105,226,150],[107,226,150],[96,226,150],[88,226,150]];
-const status=n=>n===0?'아직 둘뿐입니다. 오히려 좋습니다.':n<3?'대타가 자리를 지키고 있습니다.':n<5?'대타보다 사람이 많아졌습니다.':n<10?'대타 전원 퇴근했습니다.':n<30?'이쯤 되면 의자가 아니라 벤치입니다.':n<50?'설명서에 없던 길이입니다.':'이 의자는 이제 반품이 안 됩니다.';
-const josa=w=>(w.charCodeAt(w.length-1)-44032)%28?'이':'가';
 const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 let list=[],sel=-1,fresh=-1,left=-1,all=false;
 function bench(c){const w=c*135+30,b=436,r=(x,y,W,H)=>`<rect x="${x}" y="${b-y}" width="${W}" height="${H}"/>`,o=(x,y)=>`<circle cx="${x}" cy="${b-y}" r="4.5"/><path d="M${x-2} ${b-y}h4" stroke-width="2"/>`;
@@ -297,7 +295,7 @@ function bench(c){const w=c*135+30,b=436,r=(x,y,W,H)=>`<rect x="${x}" y="${b-y}"
  return `<svg viewBox="0 0 ${w} 446" aria-hidden="true">${s}</svg>`}
 function person(src,[w,h,up],x,cls){const b=el('button','p '+cls),im=el('img');im.src=art(src);im.alt='';im.style.cssText=`width:calc(var(--u)*${w});bottom:calc(var(--u)*${up+10} + 24px)`;b.style.left=`calc(var(--u)*${15+x*135})`;b.append(im);return b}
 const pick=v=>{fresh=left=-1;sel=sel===v?-1:v;render()};
-function render(){const n=list.length,R=$('rows'),subs=sub.map((_,i)=>'s'+i).slice(n);R.textContent='';$('size').textContent=`${n+2}인용`;$('status').textContent=left>=0?`${sub[left][0]}${josa(sub[left][0])} 자리를 양보했습니다.`:status(n);
+function render(){const n=list.length,R=$('rows'),subs=sub.map((_,i)=>'s'+i).slice(n);R.textContent='';
  // 첫 줄은 두 사람과 하객 셋, 다음 줄부터 다섯 명씩. 의자 길이는 앉은 수와 같다.
  const seat=[...list.keys(),...subs],rows=[[seat[1],'c',seat[0],seat[2]]];for(let i=3;i<seat.length;i+=5)rows.push(seat.slice(i,i+5));
  const hide=all||rows.length<=4?0:rows.length-3;
