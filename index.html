@@ -88,7 +88,7 @@ section.flip{padding:0;border-bottom:10px solid #e6e6e4}
 <section class="end"><details><summary>연락하기</summary><div class="row"><span>신랑 <i data-f="groom"></i></span><a data-tel="groomTel">전화하기</a></div><div class="row"><span>신부 <i data-f="bride"></i></span><a data-tel="brideTel">전화하기</a></div></details>
   <details><summary>마음 전하실 곳</summary><div class="row"><span data-f="groomAcc"></span><button data-copy="groomAcc">복사하기</button></div><div class="row"><span data-f="brideAcc"></span><button data-copy="brideAcc">복사하기</button></div></details><small>7</small></section>
 <section class="gb"><h2>방명록</h2><p>축하 한마디를 남기고 옆에 앉아 주세요.<br>앉은 사람을 누르면 남긴 글이 보입니다.</p>
-<p id="status" aria-live="polite"></p>
+
 <div id="stage"><div id="rows"></div></div>
 <form id="form"><b>누구로 앉을까요?</b><div class="pick" id="pick"></div><div class="in"><input id="who" placeholder="이름" aria-label="이름" maxlength="8" required><input id="say" placeholder="한마디 (선택)" aria-label="축하 한마디. 안 써도 됩니다" maxlength="60"><button id="sit">옆에 앉기</button></div><p class="err" id="err" role="alert"></p></form><small>8</small></section>
 </main>
@@ -318,7 +318,7 @@ $('form').onsubmit=async e=>{e.preventDefault();const who=$('who').value.trim();
   mine[g.id]=token;save.set('seats',JSON.stringify(mine));list.push(g);sel=fresh=list.length-1;left=fresh<5?fresh:-1;$('say').value='';document.activeElement.blur();render();document.querySelector('.gb .new').scrollIntoView({block:'center',behavior:'smooth'})}
  catch(x){$('err').textContent=x===429?'한꺼번에 많이 앉아서 자리가 모자랍니다. 10분 뒤 다시 와 주세요.':'앉지 못했습니다. 인터넷 연결을 보고 다시 눌러 주세요.'}
  $('sit').disabled=false};
-render();api('').then(x=>{list=x;render()}).catch(()=>{$('status').textContent='앉은 분들을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'});
+render();api('').then(x=>{list=x;render()}).catch(()=>{});
 })();
 </script>
 </body>
